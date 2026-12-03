@@ -4,7 +4,12 @@ permissions:
   contents: read
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    # Bindgen discovers headers via clang but parses them with libclang.
+    # Use the same LLVM installation for the extension and the test peer.
+    env:
+      CLANG_PATH: /usr/bin/clang-21
+      LIBCLANG_PATH: /usr/lib/llvm-21/lib
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -12,7 +17,8 @@ jobs:
           php-version: '8.6'
           coverage: none
           tools: composer:v2
-      - run: |
+      - name: Check and build the native extension
+        run: |
           cargo fmt --check
           cargo clippy --locked --lib --example test-peer -- -D warnings
           cargo build --locked --release
