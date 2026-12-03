@@ -62,19 +62,7 @@ jobs:
       - name: Package the tested extension
         if: github.ref_type == 'tag' && !github.event.deleted
         run: |
-          version="$(php -r 'echo phpversion("octomind");')"
-          if [[ "${GITHUB_REF_NAME#v}" != "$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match extension version $version"
-            exit 1
-          fi
-          php_build="$(php -r 'printf("%d.%d-%s", PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_ZTS ? "zts" : "nts");')"
-          php_api="$(php -ni | awk '/^PHP API => / {print $4}')"
-          [[ "$php_api" =~ ^[0-9]+$ ]]
-          asset="octomind-$version-php$php_build-api$php_api-ubuntu26.04-x86_64.so"
-          mkdir "$RUNNER_TEMP/release"
-          cd "$RUNNER_TEMP/release"
-          cp "$GITHUB_WORKSPACE/target/release/liboctomind.so" "$asset"
-          sha256sum "$asset" > "$asset.sha256"
+          sh ci/package-extension.sh target/release/liboctomind.so ubuntu26.04 "$RUNNER_TEMP/release" "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         if: github.ref_type == 'tag' && !github.event.deleted
         with:
@@ -82,8 +70,54 @@ jobs:
           path: ${{ runner.temp }}/release/*
           if-no-files-found: error
 
+  portable-linux:
+    runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        php: ['8.5.13', '8.6.0']
+        family: [el9, alpine]
+        include:
+          - family: el9
+            image_suffix: '-fpm-rhel'
+            label: linux-glibc2.34
+          - family: alpine
+            image_suffix: ''
+            label: linux-musl1.2.5
+          - php: '8.5.13'
+            debian_variant: cli
+          # The official 8.6 CLI image is ZTS; these portable builds are NTS.
+          - php: '8.6.0'
+            debian_variant: nts
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the loadable extension in its target runtime
+        env:
+          PHP_VERSION: ${{ matrix.php }}
+          FAMILY: ${{ matrix.family }}
+          PHP_IMAGE: muvon/php:${{ matrix.php }}${{ matrix.image_suffix }}
+          PLATFORM_LABEL: ${{ matrix.label }}
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && !github.event.deleted && github.ref_name || '' }}
+        run: |
+          docker buildx build --platform linux/amd64 -f ci/linux.Dockerfile \
+            --build-arg PHP_IMAGE --build-arg FAMILY --build-arg PHP_VERSION \
+            --build-arg PLATFORM_LABEL --build-arg RELEASE_TAG \
+            --output "type=local,dest=$RUNNER_TEMP/release" .
+      - name: Load the EL9 binary on Debian Bookworm
+        if: matrix.family == 'el9'
+        env:
+          PHP_IMAGE: php:${{ matrix.php }}-${{ matrix.debian_variant }}-bookworm
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/release:/release:ro" -v "$PWD/tests:/tests:ro" \
+            -w /release "$PHP_IMAGE" sh -ec 'sha256sum -c *.sha256; php -n -d "extension=$(realpath *.so)" /tests/codec.php'
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag' && !github.event.deleted
+        with:
+          name: native-extension-${{ matrix.php }}-${{ matrix.family }}
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+
   release:
-    needs: linux
+    needs: [linux, portable-linux]
     if: github.ref_type == 'tag' && !github.event.deleted
     permissions:
       contents: write

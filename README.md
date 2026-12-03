@@ -28,7 +28,15 @@ Two pieces, one checkout:
 
 **1. Install and enable the extension** (Linux):
 
-On Ubuntu 26.04 x86-64 with PHP 8.5.13 or 8.6 NTS, download the matching `.so` and `.so.sha256` from [GitHub Releases](https://github.com/Muvon/php-ext-octomind/releases). Match the API number in the filename to the `PHP API` reported by `php -i`. With just that asset pair in the download directory:
+On Linux x86-64 with PHP 8.5.13 or 8.6 NTS, choose a [release asset](https://github.com/Muvon/php-ext-octomind/releases) for your runtime:
+
+| PHP host | Asset label |
+| --- | --- |
+| Ubuntu 26.04 | `ubuntu26.04` |
+| RHEL 9, Debian Bookworm, or compatible glibc host (glibc 2.34 or newer) | `linux-glibc2.34` |
+| Alpine or compatible musl host (built on musl 1.2.5) | `linux-musl1.2.5` |
+
+Match the PHP minor version and API number in the filename to `php -i`. The Linux binaries use system OpenSSL 3; [compatibility notes](doc/compatibility.md#native-binaries) explain the other requirements. Download just the matching `.so` and `.so.sha256` to an empty directory:
 
 ```sh
 sha256sum -c octomind-*.so.sha256 && install -m 755 octomind-*.so "$(php-config --extension-dir)/octomind.so"
