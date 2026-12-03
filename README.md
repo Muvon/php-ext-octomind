@@ -26,7 +26,17 @@ Two pieces, one checkout:
 
 ## Quick Start
 
-**1. Build and enable the extension** (Linux):
+**1. Install and enable the extension** (Linux):
+
+On Ubuntu 26.04 x86-64 with PHP 8.6 NTS, download the matching `.so` and `.so.sha256` from [GitHub Releases](https://github.com/Muvon/php-ext-octomind/releases). Match the API number in the filename to the `PHP API` reported by `php -i`. From the download directory:
+
+```sh
+php_api="$(php -ni | awk '/^PHP API => / {print $4}')"
+asset="octomind-0.1.1-php8.6-nts-api$php_api-ubuntu26.04-x86_64.so"
+sha256sum -c "$asset.sha256" && install -m 755 "$asset" "$(php-config --extension-dir)/octomind.so"
+```
+
+Otherwise build from source:
 
 Prerequisites: Rust/Cargo, a C toolchain, libclang, pkg-config, OpenSSL development files, and the CLI plus development headers of the target PHP. `php` and `php-config` must report the same version; set `PHP` and `PHP_CONFIG` to the matching executables when you have several installations.
 
@@ -124,6 +134,10 @@ OCTOMIND_BIN=/absolute/path/to/octomind python3 tests/live.py
 ```
 
 Report problems in the [issue tracker](https://github.com/Muvon/php-ext-octomind/issues) with the PHP, extension and server versions. Omit tokens and private session content.
+
+## Releases
+
+Push a tag matching the extension version in `Cargo.toml` (for example, `0.1.1` or `v0.1.1`) with release notes under the matching `## [0.1.1]` heading in [CHANGELOG.md](CHANGELOG.md). Tag CI runs the same checks as branches and pull requests, then publishes a GitHub Release with the tested extension and its SHA-256 checksum. The tag also identifies the Composer library source; this workflow does not publish to a package registry.
 
 ## License
 

@@ -37,3 +37,34 @@ jobs:
           tar -xzf "$archive" octomind
           cd "$GITHUB_WORKSPACE"
           OCTOMIND_BIN="$RUNNER_TEMP/octomind" python3 tests/live.py
+      - name: Package the tested extension
+        if: github.ref_type == 'tag' && !github.event.deleted
+        run: |
+          version="$(php -r 'echo phpversion("octomind");')"
+          if [[ "${GITHUB_REF_NAME#v}" != "$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match extension version $version"
+            exit 1
+          fi
+          php_build="$(php -r 'printf("%d.%d-%s", PHP_MAJOR_VERSION, PHP_MINOR_VERSION, PHP_ZTS ? "zts" : "nts");')"
+          php_api="$(php -ni | awk '/^PHP API => / {print $4}')"
+          [[ "$php_api" =~ ^[0-9]+$ ]]
+          asset="octomind-$version-php$php_build-api$php_api-ubuntu26.04-x86_64.so"
+          mkdir "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          cp "$GITHUB_WORKSPACE/target/release/liboctomind.so" "$asset"
+          sha256sum "$asset" > "$asset.sha256"
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag' && !github.event.deleted
+        with:
+          name: native-extension
+          path: ${{ runner.temp }}/release/*
+          if-no-files-found: error
+
+  release:
+    needs: linux
+    if: github.ref_type == 'tag' && !github.event.deleted
+    permissions:
+      contents: write
+    uses: Muvon/ci-workflow/.github/workflows/release.yml@58b99dba57f1dda10f3f19c3099f94e25352b4a9
+    with:
+      artifacts: native-extension
