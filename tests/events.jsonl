@@ -1,0 +1,21 @@
+{"type":"ack","status":"received","message_type":"session","stream":"epoch","stream_seq":0,"commands":[{"name":"help","description":"Help"}],"capabilities":["commands_v1"],"resumed":false}
+{"type":"status","message":"Session created: s","session_id":"s"}
+{"type":"thinking","content":"...","session_id":"s","stream_seq":1}
+{"type":"assistant","content":"héllo","session_id":"s","step":"draft"}
+{"type":"tool_use","tool_id":"t","tool":"read","server":"tools","params":{},"session_id":"s"}
+{"type":"tool_result","tool_id":"t","tool":"read","server":"tools","content":"done","success":true,"session_id":"s"}
+{"type":"mcp_notification","server":"tools","method":"notifications/progress","params":{"progress":1},"tool_id":"t"}
+{"type":"skill","action":"activate","name":"rust","session_id":"s"}
+{"type":"evolution","action":"promote","id":"e","name":"rule","kind":"rule","state":"active","scope":{},"session_id":"s"}
+{"type":"injected","source_kind":"schedule","source_label":"schedule test","content":"go","session_id":"s"}
+{"type":"retry","purpose":"main","provider":"test","model":"test","attempt":1,"max_retries":2,"delay_ms":2000,"reason":"HTTP 503","message":"retrying","session_id":"s"}
+{"type":"elicitation","session_id":"s","id":"question","server":"forms","params":{"mode":"form","requestedSchema":{"type":"object"}}}
+{"type":"run_event","session_id":"s","run_id":"r","role":"tester","seq":2,"event":{"kind":"usage","cost":0.42,"input_tokens":1,"output_tokens":2}}
+{"type":"run_log","session_id":"s","run_id":"r","status":"done","source":"disk","seq":2,"truncated":false,"events":[]}
+{"type":"cost","session_id":"s","request_id":"m","session_tokens":3,"session_cost":0.42,"pending_work":true,"cancelled":true,"supervisor_accounting":{}}
+{"type":"error","code":"elicitation_gone","request_id":"answer","message":"no pending elicitation"}
+{"type":"observing","capabilities":["observe_v1"]}
+{"type":"stream_open","session_id":"s","stream":"epoch","last_seq":4,"gap":true}
+{"type":"observed","session_id":"s","stream":"epoch","frame":{"type":"assistant","content":"ok","stream_seq":5}}
+{"type":"stream_closed","session_id":"s","stream":"epoch"}
+{"type":"future_event","items":[],"fields":{},"big":18446744073709551615}

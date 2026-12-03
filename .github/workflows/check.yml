@@ -1,0 +1,33 @@
+name: Client checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: composer:v2
+      - run: |
+          cargo fmt --check
+          cargo clippy --locked --lib --example test-peer -- -D warnings
+          cargo build --locked --release
+          echo "extension=$PWD/target/release/liboctomind.so" | sudo tee "$(php-config --ini-dir)/99-octomind.ini"
+          php --ri octomind
+      - run: |
+          composer validate --strict
+          composer install --prefer-dist --no-interaction
+          composer check
+      - name: Test against the reference server
+        run: |
+          archive=octomind-0.76.7-x86_64-unknown-linux-musl.tar.gz
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://github.com/muvon/octomind/releases/download/0.76.7/$archive"
+          echo "ca7ba6ad961e1e657a9a7ff9b22238789cfe88e4eea7c4ded656f06a42799543  $archive" | sha256sum -c -
+          tar -xzf "$archive" octomind
+          cd "$GITHUB_WORKSPACE"
+          OCTOMIND_BIN="$RUNNER_TEMP/octomind" python3 tests/live.py

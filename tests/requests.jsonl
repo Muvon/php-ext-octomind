@@ -1,0 +1,13 @@
+{"type":"session"}
+{"type":"session","session_id":"s","cwd":"/work","role":"assistant","resume":{"stream":"epoch","after":0},"capabilities":["commands_v1","elicitation_v1"],"request_id":"b"}
+{"type":"message","session_id":"s","content":"","attachments":[{"id":"0123456789ABCDEFGHIJKLMN","kind":"audio","media_type":"audio/wav","name":"test.wav","size":42}],"request_id":"m"}
+{"type":"message","session_id":"s","content":"hello 🌍"}
+{"type":"command","session_id":"s","command":"model","args":["list"],"request_id":"cmd"}
+{"type":"cancel","session_id":"s","request_id":"c"}
+{"type":"close","session_id":"s","request_id":"end"}
+{"type":"run_log","session_id":"s","run_id":"r","summary":false}
+{"type":"run_log","session_id":"s","run_id":"r","summary":true,"request_id":"log"}
+{"type":"elicitation_response","session_id":"s","id":"question","result":{"action":"accept","content":{}},"request_id":"answer"}
+{"type":"elicitation_response","session_id":"s","id":"question","result":{"action":"decline"}}
+{"type":"observe"}
+{"type":"observe","sessions":[{"session_id":"s","stream":"epoch","after":4}]}

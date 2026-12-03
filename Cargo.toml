@@ -1,0 +1,18 @@
+[package]
+name = "octomind"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "native/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+ext-php-rs = { version = "0.16.5", default-features = false, features = ["runtime"] }
+tungstenite = { version = "0.30", features = ["native-tls"] }
+
+[[example]]
+name = "test-peer"
+path = "tests/fixture/peer.rs"
