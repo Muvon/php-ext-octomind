@@ -6,7 +6,7 @@
 |---|---|---|
 | Octomind server | [0.76.7 release](https://github.com/muvon/octomind/releases/tag/0.76.7) | Use this exact server release to reproduce the integration tests. Older and newer releases are unverified, not necessarily incompatible. |
 | Protocol source | [Wire types at `37e2418a`](https://github.com/muvon/octomind/blob/37e2418a5627316ff07ea8012c026eb348aca9e8/src/websocket/protocol.rs) · [server guide at the same revision](https://github.com/muvon/octomind/blob/37e2418a5627316ff07ea8012c026eb348aca9e8/doc/integration/01-websocket-server.md) | Reference for message names, fields and semantics. This pin concerns the application messages, not the underlying WebSocket transport. |
-| PHP client runtime | PHP 8.6.0 NTS on Linux x86-64; native extension 0.1.0 | [Composer](../composer.json) requires PHP `^8.6` and `ext-octomind:^0.1`. These constraints neither install nor pin the remote server. Build the extension for the PHP ABI that will load it. |
+| PHP client runtime | PHP 8.6.0 NTS on Linux x86-64; native extension 0.1.1 | [Composer](../composer.json) requires PHP `^8.6` and `ext-octomind:^0.1.1`. These constraints neither install nor pin the remote server. Build the extension for the PHP ABI that will load it. |
 
 ## Reproduce the baseline
 
@@ -16,7 +16,7 @@ From the client checkout, with development dependencies installed and the extens
 
 ```sh
 octomind --version                         # expected: octomind 0.76.7
-php --ri octomind                          # expected extension version: 0.1.0
+php --ri octomind                          # expected extension version: 0.1.1
 composer check
 OCTOMIND_BIN="$(command -v octomind)" python3 tests/live.py
 ```

@@ -13,7 +13,7 @@
 
 ---
 
-[Octomind](https://github.com/Muvon/octomind) runs coding-agent sessions; `octomind server` exposes them over WebSocket. This package lets a PHP application drive those sessions: create or resume one, send messages and commands, read every event in arrival order, observe all sessions, and replay what was missed after a disconnect. The client is blocking — your application reads one event at a time with `receive()`.
+[Octomind](https://github.com/Muvon/octomind) runs coding-agent sessions; `octomind server` exposes them over WebSocket. This package lets a PHP application drive those sessions: create or resume one, send messages and commands, read every event in arrival order, observe all sessions, and replay what was missed after a disconnect. The high-level client is blocking — your application reads one event at a time with `receive()`.
 
 Two pieces, one checkout:
 
@@ -22,7 +22,7 @@ Two pieces, one checkout:
 | `ext-octomind` (Rust extension) | The WebSocket connection, TLS and control frames. Build it for the PHP installation that will load it. |
 | `muvon/octomind` (Composer library) | The `Octomind\Client` API for session messages, commands, observation and replay. Composer does not install the native extension. |
 
-**Tested baseline:** PHP 8.6.0 NTS on Linux x86-64, extension 0.1.0, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
+**Tested baseline:** PHP 8.6.0 NTS on Linux x86-64, extension 0.1.1, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
 
 ## Quick Start
 
@@ -37,7 +37,7 @@ cargo build --release --locked
 install -m 755 target/release/liboctomind.so "$(php-config --extension-dir)/octomind.so"
 ```
 
-The install step needs write access to the extension directory. Add `extension=octomind.so` to the CLI configuration (`php --ini` locates it), and to FPM's configuration too if your app runs under FPM. Verify: `php --ri octomind` reports `Version => 0.1.0`.
+The install step needs write access to the extension directory. Add `extension=octomind.so` to the CLI configuration (`php --ini` locates it), and to FPM's configuration too if your app runs under FPM. Verify: `php --ri octomind` reports `Version => 0.1.1`.
 
 **2. Load the PHP client:**
 
@@ -101,6 +101,10 @@ Beyond messages, [`Octomind\Client`](src/Client.php) exposes these session opera
 | `receive()` | One event at a time; drives heartbeat replies; `null` on close |
 
 Semantics, named arguments and reconnect rules: [WebSocket client guide](doc/websocket.md).
+
+## Event-loop transports
+
+For a coroutine server, use `Octomind\NativeCodec` rather than calling the blocking client from a worker. The codec performs no I/O: call `handshake()`, write the bytes from `drain()`, and `feed()` bytes from the peer until the handshake succeeds. Then call `receive()` until it returns null (needs more input, not EOF). It returns `[opcode, payload]`; drain after each call to send control replies. Call `send($payload, $binary)` and drain for application writes. Serialize all writes on the stream, enforce I/O deadlines and handle EOF in the event loop. For `wss://`, the caller must provide an authenticated TLS stream. See [the codec test](tests/codec.php) for a complete exchange.
 
 ## Development
 

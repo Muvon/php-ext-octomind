@@ -6,3 +6,4 @@ parameters:
         - examples
     scanFiles:
         - stubs/NativeSocket.php
+        - stubs/NativeCodec.php

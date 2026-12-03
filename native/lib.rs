@@ -1,4 +1,5 @@
 //! Blocking text transport. The Composer layer owns the Octomind JSON protocol.
+mod codec;
 use ext_php_rs::{flags::ClassFlags, prelude::*};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
@@ -115,5 +116,5 @@ impl NativeSocket {
 
 #[php_module]
 pub fn get_module(module: ModuleBuilder) -> ModuleBuilder {
-    module.class::<NativeSocket>()
+    module.class::<NativeSocket>().class::<codec::NativeCodec>()
 }
