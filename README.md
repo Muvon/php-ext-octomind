@@ -4,7 +4,7 @@
   <p>Send prompts from PHP, stream the replies, reconnect to a session without resending the prompt.<br />A native Rust extension carries the WebSocket, TLS and control frames — no Swoole, and no local Octomind executable when the server is remote.</p>
 
   [![CI](https://github.com/Muvon/php-ext-octomind/actions/workflows/check.yml/badge.svg)](https://github.com/Muvon/php-ext-octomind/actions/workflows/check.yml)
-  [![PHP](https://img.shields.io/badge/PHP-%5E8.6-7c3aed?style=flat-square)](composer.json)
+  [![PHP](https://img.shields.io/badge/PHP-%5E8.5.13-7c3aed?style=flat-square)](composer.json)
   [![Server](https://img.shields.io/badge/Octomind%20server-0.76.7%20tested-7c3aed?style=flat-square)](doc/compatibility.md)
   [![License](https://img.shields.io/badge/license-Apache%202.0-7c3aed?style=flat-square)](LICENSE)
 
@@ -22,18 +22,16 @@ Two pieces, one checkout:
 | `ext-octomind` (Rust extension) | The WebSocket connection, TLS and control frames. Build it for the PHP installation that will load it. |
 | `muvon/octomind` (Composer library) | The `Octomind\Client` API for session messages, commands, observation and replay. Composer does not install the native extension. |
 
-**Tested baseline:** PHP 8.6.0 NTS on Linux x86-64, extension 0.1.1, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
+**Tested baseline:** PHP 8.5.13 and 8.6.0 NTS on Linux x86-64, extension 0.1.1, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
 
 ## Quick Start
 
 **1. Install and enable the extension** (Linux):
 
-On Ubuntu 26.04 x86-64 with PHP 8.6 NTS, download the matching `.so` and `.so.sha256` from [GitHub Releases](https://github.com/Muvon/php-ext-octomind/releases). Match the API number in the filename to the `PHP API` reported by `php -i`. From the download directory:
+On Ubuntu 26.04 x86-64 with PHP 8.5.13 or 8.6 NTS, download the matching `.so` and `.so.sha256` from [GitHub Releases](https://github.com/Muvon/php-ext-octomind/releases). Match the API number in the filename to the `PHP API` reported by `php -i`. With just that asset pair in the download directory:
 
 ```sh
-php_api="$(php -ni | awk '/^PHP API => / {print $4}')"
-asset="octomind-0.1.1-php8.6-nts-api$php_api-ubuntu26.04-x86_64.so"
-sha256sum -c "$asset.sha256" && install -m 755 "$asset" "$(php-config --extension-dir)/octomind.so"
+sha256sum -c octomind-*.so.sha256 && install -m 755 octomind-*.so "$(php-config --extension-dir)/octomind.so"
 ```
 
 Otherwise build from source:
@@ -137,7 +135,7 @@ Report problems in the [issue tracker](https://github.com/Muvon/php-ext-octomind
 
 ## Releases
 
-Push a tag matching the extension version in `Cargo.toml` (for example, `0.1.1` or `v0.1.1`) with release notes under the matching `## [0.1.1]` heading in [CHANGELOG.md](CHANGELOG.md). Tag CI runs the same checks as branches and pull requests, then publishes a GitHub Release with the tested extension and its SHA-256 checksum. The tag also identifies the Composer library source; this workflow does not publish to a package registry.
+Push a tag matching the extension version in `Cargo.toml` (for example, `0.1.1` or `v0.1.1`) with release notes under the matching `## [0.1.1]` heading in [CHANGELOG.md](CHANGELOG.md). Tag CI runs the same checks as branches and pull requests, then publishes a GitHub Release with a separate extension binary and SHA-256 checksum for each PHP build. The tag also identifies the Composer library source; this workflow does not publish to a package registry.
 
 ## License
 
