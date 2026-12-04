@@ -6,13 +6,13 @@
 |---|---|---|
 | Octomind server | [0.76.7 release](https://github.com/muvon/octomind/releases/tag/0.76.7) | Use this exact server release to reproduce the integration tests. Older and newer releases are unverified, not necessarily incompatible. |
 | Protocol source | [Wire types at `37e2418a`](https://github.com/muvon/octomind/blob/37e2418a5627316ff07ea8012c026eb348aca9e8/src/websocket/protocol.rs) · [server guide at the same revision](https://github.com/muvon/octomind/blob/37e2418a5627316ff07ea8012c026eb348aca9e8/doc/integration/01-websocket-server.md) | Reference for message names, fields and semantics. This pin concerns the application messages, not the underlying WebSocket transport. |
-| PHP client runtime | PHP 8.5.13 and 8.6.0 NTS on Linux x86-64; native extension 0.1.1 | [Composer](../composer.json) requires PHP `^8.5.13` and `ext-octomind:^0.1.1`. These constraints neither install nor pin the remote server. Build the extension for the PHP ABI that will load it. |
+| PHP client runtime | PHP 8.5.13 and 8.6.0 (NTS and ZTS CLI) on Linux x86-64; native extension 0.1.1 | [Composer](../composer.json) requires PHP `^8.5.13` and `ext-octomind:^0.1.1`. These constraints neither install nor pin the remote server. Build the extension for the PHP ABI that will load it. |
 
 ## Native binaries
 
 A PHP extension is a shared object loaded into an existing PHP process, not a standalone executable. The release builds link their Rust code into the extension, but use the host's libc and OpenSSL so TLS fixes can come from OS updates. A fully static libc would not make one module safe to load into both glibc and musl PHP processes. There is no Rust installation requirement on the host.
 
-The portable glibc build targets the RHEL 9 environment (Rocky Linux 9, x86-64-v2); CI checks that no required glibc symbol is newer than 2.34 and also loads the same binary on Debian Bookworm. The musl build targets Alpine 3.21 (musl 1.2.5). Match libc, CPU, PHP module API, and NTS/non-debug build. Compatible system libraries, including `libssl.so.3` and `libcrypto.so.3`, must be present; a glibc version alone is not a compatibility guarantee. Run `php -n -d extension=/absolute/path/to/octomind.so --ri octomind` to check before enabling the module. Build from source for older libc, ZTS, debug PHP, or other architectures.
+The portable glibc build targets the RHEL 9 environment (Rocky Linux 9, x86-64-v2); CI checks that no required glibc symbol is newer than 2.34 and also loads the same binary on Debian Bookworm. The musl build targets Alpine 3.21 (musl 1.2.5). These portable builds are NTS/non-debug; the Ubuntu 26.04 job builds both NTS and ZTS. Match libc, CPU, PHP module API and threading mode. Compatible system libraries, including `libssl.so.3` and `libcrypto.so.3`, must be present; a glibc version alone is not a compatibility guarantee. Run `php -n -d extension=/absolute/path/to/octomind.so --ri octomind` to check before enabling the module. Build from source for older libc, ZTS on other distributions, debug PHP, or other architectures.
 
 ## Reproduce the baseline
 

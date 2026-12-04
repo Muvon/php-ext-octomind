@@ -7,9 +7,11 @@ jobs:
     strategy:
       matrix:
         php: ['8.5.13', '8.6']
+        abi: [nts, zts]
     uses: Muvon/ci-workflow/.github/workflows/php-extension.yml@master
     with:
       php-version: ${{ matrix.php }}
+      thread-safety: ${{ matrix.abi }}
       tag-module: target/release/liboctomind.so
 
   portable-linux:

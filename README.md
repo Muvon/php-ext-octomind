@@ -22,21 +22,21 @@ Two pieces, one checkout:
 | `ext-octomind` (Rust extension) | The WebSocket connection, TLS and control frames. Build it for the PHP installation that will load it. |
 | `muvon/octomind` (Composer library) | The `Octomind\Client` API for session messages, commands, observation and replay. Composer does not install the native extension. |
 
-**Tested baseline:** PHP 8.5.13 and 8.6.0 NTS on Linux x86-64, extension 0.1.1, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
+**Tested baseline:** PHP 8.5.13 and 8.6.0 (NTS and ZTS) on Linux x86-64, extension 0.1.1, Octomind server 0.76.7. Other server releases are unverified, not necessarily incompatible — see [compatibility and limits](doc/compatibility.md).
 
 ## Quick Start
 
 **1. Install and enable the extension** (Linux):
 
-On Linux x86-64 with PHP 8.5.13 or 8.6 NTS, choose a [release asset](https://github.com/Muvon/php-ext-octomind/releases) for your runtime:
+On Linux x86-64 with PHP 8.5.13 or 8.6, choose a [release asset](https://github.com/Muvon/php-ext-octomind/releases) for your runtime:
 
 | PHP host | Asset label |
 | --- | --- |
-| Ubuntu 26.04 | `ubuntu26.04` |
-| RHEL 9, Debian Bookworm, or compatible glibc host (glibc 2.34 or newer) | `linux-glibc2.34` |
-| Alpine or compatible musl host (built on musl 1.2.5) | `linux-musl1.2.5` |
+| Ubuntu 26.04 (NTS or ZTS) | `ubuntu26.04` |
+| RHEL 9, Debian Bookworm, or compatible glibc host (glibc 2.34 or newer; NTS) | `linux-glibc2.34` |
+| Alpine or compatible musl host (built on musl 1.2.5; NTS) | `linux-musl1.2.5` |
 
-Match the PHP minor version and API number in the filename to `php -i`. The Linux binaries use system OpenSSL 3; [compatibility notes](doc/compatibility.md#native-binaries) explain the other requirements. Download just the matching `.so` and `.so.sha256` to an empty directory:
+Match the PHP minor version, API number and threading mode (`nts` or `zts`) in the filename to `php -i`. If a release lacks your build, compile from source. The Linux binaries use system OpenSSL 3; [compatibility notes](doc/compatibility.md#native-binaries) explain the other requirements. Download just the matching `.so` and `.so.sha256` to an empty directory:
 
 ```sh
 sha256sum -c octomind-*.so.sha256 && install -m 755 octomind-*.so "$(php-config --extension-dir)/octomind.so"
