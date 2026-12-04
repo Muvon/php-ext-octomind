@@ -7,68 +7,10 @@ jobs:
     strategy:
       matrix:
         php: ['8.5.13', '8.6']
-    runs-on: ubuntu-26.04
-    # Bindgen discovers headers via clang but parses them with libclang.
-    # Use the same LLVM installation for the extension and the test peer.
-    env:
-      CLANG_PATH: /usr/bin/clang-21
-      LIBCLANG_PATH: /usr/lib/llvm-21/lib
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          coverage: none
-          tools: composer:v2
-      # setup-php selects a minor series, even when given a patch version.
-      - name: Install exact PHP 8.5.13 CLI and headers
-        if: matrix.php == '8.5.13'
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSLO https://www.php.net/distributions/php-8.5.13.tar.xz
-          echo "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f  php-8.5.13.tar.xz" | sha256sum -c -
-          tar -xf php-8.5.13.tar.xz
-          cd php-8.5.13
-          prefix="$RUNNER_TEMP/php-8.5.13-install"
-          ./configure --prefix="$prefix" --with-config-file-scan-dir="$prefix/conf.d" \
-            --disable-all --disable-cgi --disable-phpdbg --enable-ctype --enable-tokenizer \
-            --enable-phar --enable-filter --enable-dom --enable-xml --enable-xmlwriter \
-            --enable-simplexml --with-libxml --with-openssl --with-zlib --with-iconv
-          make -j"$(nproc)" && make install
-          mkdir -p "$prefix/conf.d"
-          test "$("$prefix/bin/php" -r 'echo PHP_VERSION;')" = 8.5.13
-          test "$("$prefix/bin/php-config" --version)" = 8.5.13
-          echo "$prefix/bin" >> "$GITHUB_PATH"
-      - name: Check and build the native extension
-        run: |
-          cargo fmt --check
-          cargo clippy --locked --lib --example test-peer -- -D warnings
-          cargo build --locked --release
-          echo "extension=$PWD/target/release/liboctomind.so" | sudo tee "$(php-config --ini-dir)/99-octomind.ini"
-          php --ri octomind
-      - run: |
-          composer validate --strict
-          composer install --prefer-dist --no-interaction
-          composer check
-      - name: Test against the reference server
-        run: |
-          archive=octomind-0.76.7-x86_64-unknown-linux-musl.tar.gz
-          cd "$RUNNER_TEMP"
-          curl -fsSLO "https://github.com/muvon/octomind/releases/download/0.76.7/$archive"
-          echo "ca7ba6ad961e1e657a9a7ff9b22238789cfe88e4eea7c4ded656f06a42799543  $archive" | sha256sum -c -
-          tar -xzf "$archive" octomind
-          cd "$GITHUB_WORKSPACE"
-          OCTOMIND_BIN="$RUNNER_TEMP/octomind" python3 tests/live.py
-      - name: Package the tested extension
-        if: github.ref_type == 'tag' && !github.event.deleted
-        run: |
-          sh ci/package-extension.sh target/release/liboctomind.so ubuntu26.04 "$RUNNER_TEMP/release" "$GITHUB_REF_NAME"
-      - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag' && !github.event.deleted
-        with:
-          name: native-extension-${{ matrix.php }}
-          path: ${{ runner.temp }}/release/*
-          if-no-files-found: error
+    uses: Muvon/ci-workflow/.github/workflows/php-extension.yml@master
+    with:
+      php-version: ${{ matrix.php }}
+      tag-module: target/release/liboctomind.so
 
   portable-linux:
     runs-on: ubuntu-26.04

@@ -16,7 +16,7 @@ The portable glibc build targets the RHEL 9 environment (Rocky Linux 9, x86-64-v
 
 ## Reproduce the baseline
 
-Pin the server in the environment that runs it. For Linux x86-64 the [CI workflow](../.github/workflows/check.yml) names the exact release archive and verifies its SHA-256 before extraction. An application using a remotely managed server should confirm its release with the operator; a successful handshake alone doesn't establish compatibility.
+Pin the server in the environment that runs it. For Linux x86-64 the [CI check script](../ci/check.sh) names the exact release archive and verifies its SHA-256 before extraction. An application using a remotely managed server should confirm its release with the operator; a successful handshake alone doesn't establish compatibility.
 
 From the client checkout, with development dependencies installed and the extension enabled:
 
